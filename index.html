@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>새 앱</title>
-  <meta name="theme-color" content="#f4f4f2">
+  <title>가타카나</title>
+  <meta name="theme-color" content="#c4331f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#3a110b" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="새 앱">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="가타카나">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon-180.png">
   <link rel="icon" href="./icons/icon-192.png" type="image/png">
@@ -16,10 +17,41 @@
 </head>
 <body>
   <main class="app">
-    <h1>새 앱</h1>
-    <p class="hint">이 화면은 앱 틀의 데모예요. 새 앱을 만들면 이 자리에 앱 화면이 들어가요.</p>
-    <p id="warning" class="warning" hidden></p>
-    <button id="tap" class="btn btn-primary" type="button">눌러 보기 (0)</button>
+    <header>
+      <h1>가타카나</h1>
+      <div class="status">
+        <p id="round">이번 바퀴 0 / 104</p>
+        <p id="score">알았어요 0 · 몰랐어요 0</p>
+      </div>
+    </header>
+    <p id="finished" class="finished" role="status" hidden></p>
+    <p id="warning" class="warning" role="alert" hidden></p>
+
+    <section id="card" class="card" aria-live="polite">
+      <div id="kana" class="kana" lang="ja"></div>
+      <div id="answer" class="answer" hidden>
+        <div id="ko" class="ko"></div>
+        <div id="ro" class="ro"></div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="reveal" class="btn-main" type="button">정답 보기</button>
+      <div id="back" class="controls" hidden>
+        <button id="speak" class="btn-sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>소리 듣기</button>
+        <p id="speak-note" class="speak-note" role="status" hidden></p>
+        <div class="answer-buttons">
+          <button id="no" class="btn-no" type="button">몰랐어요</button>
+          <button id="yes" class="btn-yes" type="button">알았어요</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="weak" class="weak" hidden>
+      <p id="weak-count" class="weak-count"></p>
+      <div id="weak-chips" class="chips"></div>
+    </section>
+
     <button id="clear-records" class="link-btn" type="button">기록 지우기</button>
   </main>
 
