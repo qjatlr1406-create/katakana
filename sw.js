@@ -1,7 +1,7 @@
 importScripts("./app-name.js");
 // 앱 파일을 폰에 보관해서 데이터 없이도 열리게 한다.
 // 앱을 고쳐서 다시 올릴 때마다 CACHE_VERSION을 올려야 폰에 새 버전이 들어간다(v1 → v2 → …).
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE = `${self.APP_NAME}-${CACHE_VERSION}`;
 const FILES = [
   "./",

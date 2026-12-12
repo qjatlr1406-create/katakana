@@ -1,9 +1,9 @@
 # 가타카나 앱 규칙
 
 ## 이 앱
-- 가타카나 104자를 카드로 익히는 폰 앱이다. 주소는 `https://qjatlr1406-create.github.io/katakana/`.
-- 저장 키는 `katakana:v1`(깨진 원본은 `katakana:corrupt:v1`), 캐시 이름은 `katakana-v<n>`.
-- 설계는 `docs/superpowers/specs/2026-12-12-katakana-app-design.md`, 앱끼리 규칙은 `docs/superpowers/specs/2026-12-12-app-neighbors-design.md`에 있다. 이 저장소는 `app-template`으로 만들었다.
+- 가타카나 104자와 여행 단어 133개(가타카나·히라가나)를 카드로 익히는 폰 앱이다. 화면 위 [글자]·[단어]로 쪽을 바꾼다. 주소는 `https://qjatlr1406-create.github.io/katakana/`.
+- 저장 키: `katakana:v1`(글자 기록), `katakana:words:v1`(단어 기록), `katakana:mode:v1`(마지막에 본 쪽), 깨진 원본 `katakana:corrupt:<이름>`. 캐시 이름은 `katakana-v<n>`.
+- 설계는 `docs/superpowers/specs/2026-12-12-katakana-app-design.md`(글자)와 `docs/superpowers/specs/2026-12-12-katakana-words-design.md`(단어), 앱끼리 규칙은 `docs/superpowers/specs/2026-12-12-app-neighbors-design.md`에 있다. 이 저장소는 `app-template`으로 만들었다.
 
 ## 규칙 (모든 앱)
 같은 주소 아래의 앱은 폰 안에서 저장소(localStorage·sessionStorage·IndexedDB)와 보관함(Cache Storage)을 같이 쓴다. 그래서 아래 규칙을 지킨다.
@@ -30,8 +30,8 @@
 | 가타카나 | `/katakana/` | `katakana:` | `katakana-v<n>` |
 
 ## 고쳐 올릴 때
-- `sw.js`의 `CACHE_VERSION`을 올린다(`v1` → `v2` …). 새 파일은 `FILES`에 넣는다(`tests/offline.test.js`가 확인한다).
-- 저장은 `js/storage.js`로만 하고, 기록 지우기는 `clearMine`으로만 한다.
+- `sw.js`의 `CACHE_VERSION`을 올린다(`v2` → `v3` …). 새 파일은 `FILES`에 넣는다(`tests/offline.test.js`가 확인한다).
+- 저장은 `js/storage.js`로만 한다. 지울 때는 이 앱 키만 지운다(`clearMine`, 쪽별은 `removeMine`). `removeMine`은 이 앱이 `js/storage.js`에 더한 것이다.
 - 검사 네 개를 돌린다: `npm test`, `node e2e/smoke.cjs`, `node e2e/sw-update.cjs`, `node e2e/neighbors.cjs`. 앱 틀에서 온 검사는 고치지 않는다.
 
 ## 올리기
