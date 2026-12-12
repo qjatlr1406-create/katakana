@@ -89,3 +89,22 @@ export function openStorage(win) {
     return { storage: memoryStorage(), warning: BLOCKED };
   }
 }
+
+/**
+ * 이 앱 키 중 이름을 받은 것만 지우고 지운 개수를 돌려준다(규칙 R4: 다른 앱 키와 저장소 전체는 건드리지 않는다).
+ * 글자·단어 기록을 한쪽만 지울 때 쓴다. 지우지 못한 키는 그대로 두고 다음 키로 넘어간다.
+ */
+export function removeMine(storage, ...names) {
+  let removed = 0;
+  for (const name of names) {
+    const key = keyFor(name);
+    try {
+      if (storage.getItem(key) === null) continue;
+      storage.removeItem(key);
+      removed += 1;
+    } catch {
+      // 지우지 못한 키는 그대로 남는다
+    }
+  }
+  return removed;
+}
