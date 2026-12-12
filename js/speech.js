@@ -35,7 +35,8 @@ export function createSpeaker(win) {
     speak(text) {
       try {
         readVoices();
-        synth.cancel();
+        // 앞 소리가 아직 나고 있을 때만 멈춘다. 아이폰은 멈추기 바로 뒤에 낸 소리를 삼킬 때가 있다.
+        if (synth.speaking || synth.pending) synth.cancel();
         const u = new Utterance(text);
         u.lang = "ja-JP";
         u.rate = 0.8;

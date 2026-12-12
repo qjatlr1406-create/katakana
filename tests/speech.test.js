@@ -6,6 +6,8 @@ import { NO_SOUND, NO_JA_VOICE, createSpeaker } from "../js/speech.js";
 function fakeWindow(voices = []) {
   const win = { calls: [], spoken: [], voices };
   win.speechSynthesis = {
+    speaking: false,
+    pending: false,
     onvoiceschanged: null,
     getVoices: () => win.voices,
     cancel: () => win.calls.push("cancel"),
@@ -25,13 +27,23 @@ const lastSpoken = (win) => win.spoken[win.spoken.length - 1];
 const EN = { lang: "en-US", name: "Samantha" };
 const JA = { lang: "ja-JP", name: "Kyoko" };
 
-test("speaks the text in Japanese at rate 0.8 after stopping the previous sound", () => {
+test("speaks the text in Japanese at rate 0.8", () => {
   const win = fakeWindow([JA]);
   const note = createSpeaker(win).speak("キャ");
-  assert.deepEqual(win.calls, ["cancel", "speak"]);
+  // 아무 소리도 없을 때는 멈추기(cancel)를 부르지 않는다. 아이폰은 멈추기 바로 뒤의 소리를 삼킬 때가 있다.
+  assert.deepEqual(win.calls, ["speak"]);
   const u = lastSpoken(win);
   assert.deepEqual([u.text, u.lang, u.rate], ["キャ", "ja-JP", 0.8]);
   assert.equal(note, "");
+});
+
+test("stops a sound that is still playing or waiting before speaking", () => {
+  for (const busy of ["speaking", "pending"]) {
+    const win = fakeWindow([JA]);
+    win.speechSynthesis[busy] = true;
+    createSpeaker(win).speak("ア");
+    assert.deepEqual(win.calls, ["cancel", "speak"], busy);
+  }
 });
 
 test("uses a Japanese voice when the phone has one", () => {
@@ -43,7 +55,7 @@ test("uses a Japanese voice when the phone has one", () => {
 test("warns when the phone lists voices but none is Japanese", () => {
   const win = fakeWindow([EN]);
   assert.equal(createSpeaker(win).speak("ア"), NO_JA_VOICE);
-  assert.deepEqual(win.calls, ["cancel", "speak"]);
+  assert.deepEqual(win.calls, ["speak"]);
   assert.equal(lastSpoken(win).voice, undefined);
 });
 
