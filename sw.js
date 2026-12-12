@@ -10,6 +10,7 @@ const FILES = [
   "./manifest.webmanifest",
   "./app-name.js",
   "./js/main.js",
+  "./js/kana.js",
   "./js/storage.js",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
