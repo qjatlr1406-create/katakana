@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>새 앱</title>
+  <meta name="theme-color" content="#f4f4f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="새 앱">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>새 앱</h1>
+    <p class="hint">이 화면은 앱 틀의 데모예요. 새 앱을 만들면 이 자리에 앱 화면이 들어가요.</p>
+    <p id="warning" class="warning" hidden></p>
+    <button id="tap" class="btn btn-primary" type="button">눌러 보기 (0)</button>
+    <button id="clear-records" class="link-btn" type="button">기록 지우기</button>
+  </main>
+
+  <dialog id="clear-sheet" class="sheet">
+    <p>이 앱의 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.</p>
+    <div class="sheet-actions">
+      <button id="clear-cancel" class="btn btn-secondary" type="button">그만두기</button>
+      <button id="clear-confirm" class="btn btn-danger" type="button">지우기</button>
+    </div>
+  </dialog>
+
+  <!-- 앱 이름을 먼저 정한 뒤 화면 코드를 부른다(js/storage.js가 이 이름을 키 앞머리로 쓴다) -->
+  <script src="./app-name.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
