@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#3d5a80"/>
-  <rect x="136" y="136" width="240" height="240" rx="48" fill="none" stroke="#ffffff" stroke-width="28"/>
+  <!-- 빨간 바탕에 흰 カ. 글꼴 없이 선으로 그리고, 홈 화면이 둥글게 잘라도 남도록 획은 가운데 80% 원 안에 둔다. -->
+  <rect width="512" height="512" fill="#c4331f"/>
+  <g fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M142 196 H354 C354 272 350 338 336 384 C330 402 316 405 296 391"/>
+    <path d="M250 118 C250 250 214 338 154 392"/>
+  </g>
 </svg>

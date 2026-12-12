@@ -1,13 +1,13 @@
 {
-  "name": "새 앱",
-  "short_name": "새 앱",
-  "description": "새 폰 웹 앱",
+  "name": "가타카나",
+  "short_name": "가타카나",
+  "description": "가타카나 104자를 카드로 익히는 앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f4f2",
-  "theme_color": "#f4f4f2",
+  "background_color": "#c4331f",
+  "theme_color": "#c4331f",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
