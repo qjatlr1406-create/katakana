@@ -19,6 +19,10 @@
   <main class="app">
     <header>
       <h1>가타카나</h1>
+      <div class="modes" role="group" aria-label="공부할 것">
+        <button id="mode-kana" type="button" aria-pressed="true">글자</button>
+        <button id="mode-words" type="button" aria-pressed="false">단어</button>
+      </div>
       <div class="status">
         <p id="round">이번 바퀴 0 / 104</p>
         <p id="score">알았어요 0 · 몰랐어요 0</p>
@@ -32,6 +36,7 @@
       <div id="answer" class="answer" hidden>
         <div id="ko" class="ko"></div>
         <div id="ro" class="ro"></div>
+        <ul id="tips" class="tips" hidden></ul>
       </div>
     </section>
 
@@ -56,7 +61,7 @@
   </main>
 
   <dialog id="clear-sheet" class="sheet">
-    <p>이 앱의 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.</p>
+    <p id="clear-text">글자 기록을 지울까요? 단어 기록은 그대로예요. 지운 기록은 되돌릴 수 없어요.</p>
     <div class="sheet-actions">
       <button id="clear-cancel" class="btn btn-secondary" type="button">그만두기</button>
       <button id="clear-confirm" class="btn btn-danger" type="button">지우기</button>

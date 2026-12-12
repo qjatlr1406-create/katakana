@@ -70,6 +70,30 @@ h1 {
   font-weight: 900;
 }
 
+/* [글자]·[단어] 쪽 바꾸기. 지금 보는 쪽이 노란 바탕이다 */
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.modes button {
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 800;
+  background: transparent;
+  color: #ffffff;
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--hi);
+  color: var(--hi-ink);
+}
+
 .status {
   display: flex;
   flex-wrap: wrap;
@@ -132,11 +156,19 @@ h1 {
   font-size: clamp(84px, 26vw, 136px);
 }
 
+/* 단어는 글자 수(--len)로 나눠 카드 안에 들어가게 줄인다.
+   쓸 수 있는 폭 = 앱 폭 - 앱 좌우 여백(가로 화면의 노치 여백 포함) - 카드 안 여백 36px - 여유 8px */
+.kana.word {
+  --room: calc(min(100vw, 520px) - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)) - 44px);
+  font-size: min(88px, calc(var(--room) / var(--len, 1)));
+}
+
 .answer {
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-top: 6px;
+  text-align: center;
 }
 
 .ko {
@@ -151,6 +183,28 @@ h1 {
   font-weight: 700;
   color: var(--mute);
   letter-spacing: 0.02em;
+}
+
+.answer.word .ko {
+  font-size: clamp(24px, 7vw, 34px);
+}
+
+/* 단어의 읽는 법 도움: 그 단어에 든 것만 한 줄씩 */
+.tips {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.tips li {
+  text-wrap: balance; /* 지원하는 폰에서는 두 줄 길이를 고르게(없으면 보통 줄바꿈) */
+}
+
+.tips li + li {
+  margin-top: 4px;
 }
 
 button {

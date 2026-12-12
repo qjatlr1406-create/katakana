@@ -15,12 +15,16 @@ const PHONE = devices["iPhone 13"];
 const NARROW = { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const DESKTOP = { viewport: { width: 1024, height: 768 } };
 const UNREADABLE = "저장된 기록을 읽지 못했어요. 원본은 따로 보관해 두었어요.";
+const KANA_CLEAR = "글자 기록을 지울까요? 단어 기록은 그대로예요. 지운 기록은 되돌릴 수 없어요.";
+const WORDS_CLEAR = "단어 기록을 지울까요? 글자 기록은 그대로예요. 지운 기록은 되돌릴 수 없어요.";
 
 const kanaText = (page) => page.locator("#kana").textContent();
 const text = (page, sel) => page.locator(sel).innerText();
 const shown = (page, sel) => page.locator(sel).isVisible();
 const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), key);
 const weakLetters = (page) => page.locator("#weak-chips .chip:not(.more)").allTextContents();
+const tipsText = (page) => page.locator("#tips li").allTextContents();
+const pressed = (page, sel) => page.locator(sel).getAttribute("aria-pressed");
 
 /** 정답 보기를 누르고 알았어요(true)나 몰랐어요(false)를 누른다 */
 async function respond(page, knew) {
@@ -76,9 +80,51 @@ async function expectFits(page) {
   assert.equal(box.overflow, false, "화면이 옆으로 넘침");
 }
 
+/** 정답 면의 읽는 법·뜻·도움 줄이 카드 상자 안에 들어가고 화면이 옆으로 넘치지 않는지 */
+async function expectAnswerFits(page) {
+  const boxes = await page.evaluate(() => {
+    const c = document.getElementById("card").getBoundingClientRect();
+    return ["ko", "ro", "tips"].map((id) => {
+      const el = document.getElementById(id);
+      if (el.getClientRects().length === 0) return { id, inside: true };
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      const inside = r.left >= c.left - 0.5 && r.right <= c.right + 0.5 && r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5;
+      return { id, inside, at: [r.left, r.right].map(Math.round), card: [c.left, c.right].map(Math.round) };
+    });
+  });
+  for (const b of boxes) assert.ok(b.inside, `#${b.id}(${b.at})가 카드(${b.card}) 밖으로 나감`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "화면이 옆으로 넘침");
+}
+
+/** 가짜 음성(ctx.addInitScript로 넣는다). 읽은 글과 말을 window.__spoken에 모은다 */
+function fakeSpeech() {
+  window.__spoken = [];
+  window.SpeechSynthesisUtterance = class {
+    constructor(t) {
+      this.text = t;
+    }
+  };
+  const fake = {
+    onvoiceschanged: null,
+    getVoices: () => [{ lang: "ja-JP", name: "fake" }],
+    cancel() {},
+    speak(u) {
+      window.__spoken.push([u.text, u.lang]);
+    },
+  };
+  Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fake });
+}
+
 async function main() {
   const { KANA, kanaOf } = await import(pathToFileURL(path.join(ROOT, "js", "kana.js")).href);
   const deck = await import(pathToFileURL(path.join(ROOT, "js", "deck.js")).href);
+  const words = await import(pathToFileURL(path.join(ROOT, "js", "words.js")).href);
+  const wordDeck = deck.createDeck(words.WORDS.map((w) => w.word));
+  const N = words.WORDS.length;
+  const WORDS_KEY = `${APP}:words:v1`;
+  const MODE_KEY = `${APP}:mode:v1`;
   const { dir, appDir } = makeSite(APP);
   const { server, base } = await serve(dir);
   const url = `${base}${APP}/`;
@@ -86,6 +132,20 @@ async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name) });
   let failures = 0;
+
+  /** 단어 상태를 하나 만들어(word가 있으면 그 단어를 지금 카드로) edit을 거쳐 저장하고, 단어 쪽으로 해 둔 뒤 새로고침한다 */
+  async function seedWords(page, word, edit = (s) => s) {
+    const s = wordDeck.newState(Math.random);
+    const i = word ? s.queue.findIndex((c) => c.char === word) : -1;
+    if (i >= 0) [s.current, s.queue[i]] = [s.queue[i], s.current];
+    const state = edit(s);
+    assert.ok(wordDeck.restoreState(JSON.parse(JSON.stringify(state))), "심을 단어 상태가 저장 모양에 맞지 않음");
+    await page.evaluate(([wk, mk, v]) => {
+      localStorage.setItem(wk, v);
+      localStorage.setItem(mk, JSON.stringify("words"));
+    }, [WORDS_KEY, MODE_KEY, JSON.stringify(state)]);
+    await page.reload();
+  }
 
   /** 시나리오 하나. open(옵션)으로 연 페이지에서 오류(pageerror·콘솔 오류)가 나면 실패다 */
   async function scenario(name, fn) {
@@ -143,23 +203,7 @@ async function main() {
 
   await scenario("소리 듣기(지금 글자를 일본어로, 정답 본 뒤에만)", async (open) => {
     const { ctx, page } = await open();
-    await ctx.addInitScript(() => {
-      window.__spoken = [];
-      window.SpeechSynthesisUtterance = class {
-        constructor(t) {
-          this.text = t;
-        }
-      };
-      const fake = {
-        onvoiceschanged: null,
-        getVoices: () => [{ lang: "ja-JP", name: "fake" }],
-        cancel() {},
-        speak(u) {
-          window.__spoken.push([u.text, u.lang]);
-        },
-      };
-      Object.defineProperty(window, "speechSynthesis", { configurable: true, value: fake });
-    });
+    await ctx.addInitScript(fakeSpeech);
     await page.goto(url);
     const char = await kanaText(page);
     assert.deepEqual(await page.evaluate(() => window.__spoken), [], "정답 보기 전에 소리가 남");
@@ -412,6 +456,180 @@ async function main() {
     assert.equal(await text(c, "#warning"), "기록을 저장하지 못했어요.");
     await showAgain(c);
     assert.equal(await text(c, "#round"), "이번 바퀴 2 / 104", "저장하지 못한 답이 다시 보이자 사라짐");
+  });
+
+  await scenario("단어 쪽: 앞면엔 단어만, 정답 보기에 읽는 법·뜻·도움, 소리", async (open) => {
+    const { ctx, page } = await open();
+    await ctx.addInitScript(fakeSpeech);
+    await page.goto(url);
+    assert.equal(await pressed(page, "#mode-kana"), "true", "처음에 글자 쪽이 아님");
+    assert.equal(await pressed(page, "#mode-words"), "false");
+    await page.click("#mode-words");
+    assert.deepEqual([await pressed(page, "#mode-kana"), await pressed(page, "#mode-words")], ["false", "true"]);
+    assert.equal(await text(page, "#round"), `이번 바퀴 0 / ${N}`);
+    await expectFront(page);
+    assert.equal(await shown(page, "#tips"), false, "앞면에 도움 줄이 보임");
+    assert.ok(words.wordOf(await kanaText(page)), `단어 목록에 없는 카드: ${await kanaText(page)}`);
+    await seedWords(page, "チェックイン");
+    assert.equal(await kanaText(page), "チェックイン");
+    await expectFront(page);
+    assert.equal(await shown(page, "#tips"), false, "앞면에 도움 줄이 보임");
+    assert.deepEqual(await page.evaluate(() => window.__spoken), [], "정답 보기 전에 소리가 남");
+    await page.click("#reveal");
+    assert.deepEqual([await page.locator("#ko").textContent(), await page.locator("#ro").textContent()], ["쳇쿠인", "체크인 · 교통·숙소"]);
+    assert.deepEqual(await tipsText(page), words.tipsOf("チェックイン"));
+    assert.equal(await shown(page, "#tips"), true, "정답 면에 도움 줄이 안 보임");
+    await page.click("#speak");
+    assert.deepEqual(await page.evaluate(() => window.__spoken), [["チェックイン", "ja-JP"]]);
+    await shot(page, "word-back.png");
+    await page.click("#yes");
+    assert.equal(await text(page, "#round"), `이번 바퀴 1 / ${N}`);
+    await expectFront(page);
+    assert.equal(await shown(page, "#tips"), false, "다음 카드 앞면에 도움 줄이 남아 있음");
+    await page.click("#mode-kana");
+    const letter = await kanaText(page);
+    assert.ok(kanaOf(letter), `글자 쪽인데 표에 없는 카드: ${letter}`);
+    await page.click("#reveal");
+    await expectBack(page, kanaOf, letter);
+    await page.click("#speak");
+    assert.deepEqual((await page.evaluate(() => window.__spoken)).at(-1), [letter, "ja-JP"], "글자 쪽으로 바꾼 뒤 소리가 글자를 읽지 않음");
+  });
+
+  await scenario("글자·단어 기록이 따로, 바꾸면 앞면부터, 다시 열면 마지막 쪽", async (open) => {
+    const { page } = await open();
+    await page.goto(url);
+    await respond(page, true);
+    await respond(page, false);
+    const letter = await kanaText(page);
+    await page.click("#reveal");
+    await page.click("#mode-words");
+    await expectFront(page);
+    assert.equal(await text(page, "#round"), `이번 바퀴 0 / ${N}`);
+    assert.equal(await text(page, "#score"), "알았어요 0 · 몰랐어요 0");
+    assert.equal(await shown(page, "#weak"), false, "단어 쪽에 글자의 약한 줄이 보임");
+    const word = await kanaText(page);
+    await page.click("#reveal");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await text(page, "#round"), `이번 바퀴 1 / ${N}`, "단어 쪽에서 ←로 답이 안 됨");
+    assert.equal(await text(page, "#weak-count"), "약한 단어 1");
+    assert.deepEqual(await weakLetters(page), [word]);
+    await page.click("#mode-kana");
+    assert.equal(await kanaText(page), letter, "글자 쪽으로 돌아오니 다른 카드");
+    await expectFront(page);
+    assert.deepEqual([await text(page, "#round"), await text(page, "#weak-count")], ["이번 바퀴 2 / 104", "약한 글자 1"]);
+    await page.reload();
+    assert.equal(await pressed(page, "#mode-kana"), "true", "마지막에 본 글자 쪽으로 안 열림");
+    assert.equal(await kanaText(page), letter);
+    await page.click("#mode-words");
+    await page.reload();
+    assert.equal(await pressed(page, "#mode-words"), "true", "마지막에 본 단어 쪽으로 안 열림");
+    assert.equal(await text(page, "#round"), `이번 바퀴 1 / ${N}`);
+    assert.deepEqual(await weakLetters(page), [word]);
+  });
+
+  await scenario("한쪽 기록 지우기는 다른 쪽 기록을 건드리지 않음", async (open) => {
+    const { page } = await open();
+    await page.goto(url);
+    await page.evaluate(() => localStorage.setItem("neighbor:x", "keep"));
+    await respond(page, false);
+    await page.click("#mode-words");
+    await respond(page, false);
+    await page.evaluate(([w, k]) => {
+      localStorage.setItem(w, "x");
+      localStorage.setItem(k, "y");
+    }, [`${APP}:corrupt:words:v1`, `${APP}:corrupt:v1`]);
+    await page.click("#clear-records");
+    assert.equal(await text(page, "#clear-text"), WORDS_CLEAR);
+    await page.click("#clear-confirm");
+    assert.equal(await text(page, "#round"), `이번 바퀴 0 / ${N}`);
+    assert.equal(await shown(page, "#weak"), false, "지운 뒤에도 약한 단어가 보임");
+    assert.deepEqual([await stored(page, `${APP}:corrupt:words:v1`), await stored(page, `${APP}:corrupt:v1`)], [null, "y"], "깨진 원본을 쪽에 맞게 지우지 않음");
+    assert.ok(deck.restoreState(JSON.parse(await stored(page, KEY))), "단어 기록을 지웠는데 글자 기록이 없어짐");
+    await respond(page, true);
+    assert.equal(await text(page, "#round"), `이번 바퀴 1 / ${N}`);
+    await page.click("#mode-kana");
+    assert.deepEqual([await text(page, "#round"), await text(page, "#weak-count")], ["이번 바퀴 1 / 104", "약한 글자 1"], "단어 기록을 지웠는데 글자 기록이 바뀜");
+    await page.click("#clear-records");
+    assert.equal(await text(page, "#clear-text"), KANA_CLEAR);
+    await page.click("#clear-confirm");
+    assert.equal(await text(page, "#round"), "이번 바퀴 0 / 104");
+    assert.equal(await stored(page, `${APP}:corrupt:v1`), null, "글자 깨진 원본이 안 지워짐");
+    assert.equal(await stored(page, "neighbor:x"), "keep", "이웃 앱 기록이 지워짐");
+    await page.reload();
+    assert.equal(await text(page, "#round"), "이번 바퀴 0 / 104", "지운 글자 기록이 새로고침하니 돌아옴");
+    await page.click("#mode-words");
+    assert.equal(await text(page, "#round"), `이번 바퀴 1 / ${N}`, "글자 기록을 지웠는데 단어 기록이 바뀜");
+  });
+
+  await scenario("긴 단어와 약한 단어 133개가 360px에 들어감(어두운 모드)", async (open) => {
+    const { page } = await open({ ...NARROW, colorScheme: "dark" });
+    await page.goto(url);
+    const size = (w) => [...w.word].length;
+    const longest = Math.max(...words.WORDS.map(size));
+    const pick = new Set(words.WORDS.filter((w) => size(w) === longest).map((w) => w.word));
+    // 뜻 줄이 가장 긴 단어와 도움 줄이 가장 많은 단어도 본다
+    const most = (score) => words.WORDS.reduce((a, b) => (score(b) > score(a) ? b : a)).word;
+    pick.add(most((w) => `${w.meaning} · ${w.group}`.length));
+    pick.add(most((w) => words.tipsOf(w.word).join("").length));
+    for (const word of pick) {
+      await seedWords(page, word);
+      assert.equal(await kanaText(page), word);
+      await expectFits(page);
+      await page.click("#reveal");
+      await expectFits(page);
+      await expectAnswerFits(page);
+      if (size(words.wordOf(word)) === longest) await shot(page, "word-long-360-dark.png");
+    }
+    await seedWords(page, null, (s) => {
+      s.tick = N;
+      s.stats = Object.fromEntries(words.WORDS.map((w, i) => [w.word, { seen: 1, known: 0, missed: 1, weak: true, weakRound: 1, lastMissed: i + 1 }]));
+      return s;
+    });
+    assert.equal(await text(page, "#weak-count"), `약한 단어 ${N}`);
+    const chips = await page.evaluate(() => {
+      const all = [...document.querySelectorAll("#weak-chips .chip")];
+      const more = all.find((c) => c.classList.contains("more"));
+      return {
+        rows: new Set(all.map((c) => c.offsetTop)).size,
+        words: all.filter((c) => !c.classList.contains("more")).length,
+        rest: more ? Number(more.textContent.replace("+", "")) : 0,
+      };
+    });
+    assert.ok(chips.rows <= 2, `약한 단어 칩이 ${chips.rows}줄`);
+    assert.equal(chips.words + chips.rest, N, `보인 칩 ${chips.words} + 나머지 ${chips.rest}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, "화면이 옆으로 넘침");
+    await shot(page, "word-weak-360-dark.png");
+  });
+
+  await scenario("두 군데 열어 둔 화면이 단어 기록도 맞춤(쪽끼리 섞이지 않음)", async (open) => {
+    const { page: a, another } = await open();
+    await a.goto(url);
+    await a.click("#mode-words");
+    const c = await another();
+    await c.goto(url);
+    assert.equal(await pressed(c, "#mode-words"), "true", "마지막에 본 단어 쪽으로 안 열림");
+    await respond(a, true);
+    await respond(a, false);
+    await waitText(c, "#round", `이번 바퀴 2 / ${N}`, "열어 둔 다른 화면이 단어 기록을 따라오지 않음");
+    assert.equal(await text(c, "#weak-count"), "약한 단어 1");
+    await c.click("#mode-kana");
+    assert.equal(await text(c, "#round"), "이번 바퀴 0 / 104", "단어 기록이 글자 쪽에 섞임");
+    await respond(c, true);
+    assert.equal(await pressed(a, "#mode-words"), "true", "다른 화면이 쪽을 바꾸자 이 화면의 쪽도 바뀜");
+    await a.click("#mode-kana");
+    await waitText(a, "#round", "이번 바퀴 1 / 104", "열어 둔 다른 화면이 글자 기록을 따라오지 않음");
+  });
+
+  await scenario("쪽 저장이 이상해도 경고 없이 글자 쪽으로 열림", async (open) => {
+    const { page } = await open();
+    await page.goto(url);
+    for (const raw of ['"x"', "{bad", "5"]) {
+      await page.evaluate(([k, v]) => localStorage.setItem(k, v), [MODE_KEY, raw]);
+      await page.reload();
+      assert.equal(await pressed(page, "#mode-kana"), "true", `${raw}: 글자 쪽으로 안 열림`);
+      assert.equal(await shown(page, "#warning"), false, `${raw}: 경고가 보임`);
+      assert.equal(await text(page, "#round"), "이번 바퀴 0 / 104", raw);
+    }
   });
 
   // 올려 둔 사본의 sw.js를 바꾸므로 맨 마지막에 둔다
