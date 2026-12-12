@@ -1,0 +1,640 @@
+{
+  "version": 1,
+  "tick": 41,
+  "lastShuffled": 1,
+  "round": {
+    "no": 1,
+    "seen": 33,
+    "known": 24,
+    "missed": 9
+  },
+  "finished": null,
+  "current": {
+    "char": "ユ",
+    "kind": "round",
+    "round": 1
+  },
+  "queue": [
+    {
+      "char": "ズ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヨ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ギャ",
+      "kind": "again",
+      "round": 1
+    },
+    {
+      "char": "デ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ス",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヒ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ケ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ジュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ミャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ミュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヂ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヒョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ミ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ツ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ピョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "キャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ビ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ド",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "プ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ゼ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ワ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ピュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ポ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ノ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ニ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "グ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ブ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ニョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "シ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ビャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "チュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ジョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "リョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ハ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "テ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "コ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヌ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ジ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ニャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ギ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "キ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ゾ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヘ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ル",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ホ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "フ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "イ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "キュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ネ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "シュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヒャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ゲ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ア",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "セ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ニュ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "リ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ロ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ク",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ジャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "シャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "バ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ピャ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヲ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "タ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヤ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ボ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ザ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ペ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "パ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "キョ",
+      "kind": "round",
+      "round": 1
+    },
+    {
+      "char": "ヒュ",
+      "kind": "round",
+      "round": 1
+    }
+  ],
+  "stats": {
+    "ギュ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 1
+    },
+    "チ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ピ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ミョ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "チャ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 6
+    },
+    "リュ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "サ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "メ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ビョ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 11
+    },
+    "モ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ヅ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ゴ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "マ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 16
+    },
+    "ラ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ギョ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ベ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "チョ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 21
+    },
+    "カ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "レ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ソ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ウ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 26
+    },
+    "ナ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "エ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "リャ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ビュ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 31
+    },
+    "ン": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ダ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ショ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ガ": {
+      "seen": 2,
+      "known": 1,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 36
+    },
+    "オ": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ト": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ム": {
+      "seen": 1,
+      "known": 1,
+      "missed": 0,
+      "weak": false,
+      "weakRound": 0,
+      "lastMissed": 0
+    },
+    "ギャ": {
+      "seen": 1,
+      "known": 0,
+      "missed": 1,
+      "weak": true,
+      "weakRound": 1,
+      "lastMissed": 41
+    }
+  }
+}

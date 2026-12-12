@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { KANA } from "../js/kana.js";
-import { AGAIN_AFTER, EXTRA_GAP, newState, answer, restoreState, weakChars } from "../js/deck.js";
+import { AGAIN_AFTER, EXTRA_GAP, newState, answer, restoreState, weakChars, createDeck } from "../js/deck.js";
 
 /** 시드가 있는 무작위 함수(mulberry32). 같은 시드면 늘 같은 순서 */
 function seeded(seed) {
@@ -252,4 +253,44 @@ test("weakChars lists weak letters, most recently missed first", () => {
   const b = s.current.char;
   s = answer(s, false, rng);
   assert.deepEqual(weakChars(s), [b, a]);
+});
+
+/** 1차 코드가 저장한 글자 기록(tests/fixtures/letters-v1.json). 지금 폰에 쌓인 기록과 같은 모양이다 */
+const LETTERS_V1 = JSON.parse(readFileSync(new URL("./fixtures/letters-v1.json", import.meta.url), "utf8"));
+const WORDLIKE = Array.from({ length: 30 }, (_, i) => `w${i}`);
+
+test("a letter record saved by the first version still loads and plays on", () => {
+  assert.deepEqual(restoreState(structuredClone(LETTERS_V1)), LETTERS_V1);
+  assert.equal(answer(LETTERS_V1, true, seeded(31)).tick, LETTERS_V1.tick + 1);
+});
+
+test("createDeck runs the same rules on another list", () => {
+  const d = createDeck(WORDLIKE);
+  const rng = seeded(32);
+  let s = d.newState(rng);
+  assert.equal(cards(s).length, 30);
+  assert.deepEqual(new Set(cards(s).map((c) => c.char)), new Set(WORDLIKE));
+  const missed = s.current.char;
+  s = d.answer(s, false, rng);
+  while (s.current.kind === "again" || s.current.round <= 1) s = d.answer(s, true, rng);
+  assert.equal(roundCards(s, 2).filter((c) => c.char === missed).length, 2, "약한 항목의 덤 카드가 없음");
+  const shown = [s.current.char];
+  for (let i = 0; i < 1500; i += 1) {
+    s = d.answer(s, rng() < 0.7, rng);
+    shown.push(s.current.char);
+  }
+  assert.deepEqual(repeats(shown), []);
+  assert.deepEqual(d.restoreState(structuredClone(s)), s);
+  assert.ok(d.weakChars(s).every((c) => WORDLIKE.includes(c)));
+});
+
+test("each deck accepts only records of its own list", () => {
+  const d = createDeck(WORDLIKE);
+  assert.equal(d.restoreState(newState(seeded(33))), null);
+  assert.equal(restoreState(d.newState(seeded(34))), null);
+});
+
+test("createDeck refuses an empty list or a repeated item", () => {
+  assert.throws(() => createDeck([]));
+  assert.throws(() => createDeck(["a", "b", "a"]));
 });
