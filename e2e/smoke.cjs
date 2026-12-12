@@ -28,6 +28,15 @@ async function respond(page, knew) {
   await page.click(knew ? "#yes" : "#no");
 }
 
+/** 글자가 바뀔 때까지 잠깐(3초) 기다린다. 다른 화면의 저장 알림은 조금 늦게 오기 때문 */
+async function waitText(page, sel, expected, message) {
+  try {
+    await page.waitForFunction(([s, t]) => document.querySelector(s)?.textContent === t, [sel, expected], { polling: 100, timeout: 3000 });
+  } catch {
+    assert.equal(await text(page, sel), expected, message);
+  }
+}
+
 /** 정해 둔 상태를 저장하고 새로고침한다 */
 async function seed(page, state) {
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(state)]);
@@ -82,16 +91,20 @@ async function main() {
   async function scenario(name, fn) {
     const contexts = [];
     const errors = [];
-    const open = async (options = PHONE) => {
-      const ctx = await browser.newContext(options);
-      ctx.setDefaultTimeout(5000); // 없는 버튼을 30초씩 기다리지 않게
-      contexts.push(ctx);
-      const page = await ctx.newPage();
+    const watch = (page) => {
       page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
       page.on("console", (m) => {
         if (m.type() === "error") errors.push(`console: ${m.text()}`);
       });
-      return { ctx, page };
+      return page;
+    };
+    // another()는 같은 문맥(같은 저장소)에 화면을 하나 더 연다. 같은 폰에서 앱을 두 군데 열어 둔 경우다.
+    const open = async (options = PHONE) => {
+      const ctx = await browser.newContext(options);
+      ctx.setDefaultTimeout(5000); // 없는 버튼을 30초씩 기다리지 않게
+      contexts.push(ctx);
+      const page = watch(await ctx.newPage());
+      return { ctx, page, another: async () => watch(await ctx.newPage()) };
     };
     try {
       await fn(open);
@@ -356,6 +369,49 @@ async function main() {
     assert.ok(kanaOf(await kanaText(page)), "데이터 없이 열었더니 카드가 안 나옴");
     await respond(page, true);
     assert.equal(await text(page, "#round"), "이번 바퀴 1 / 104");
+  });
+
+  await scenario("두 군데 열어 둬도 기록이 이어짐(기록 지우기 포함)", async (open) => {
+    // 안드로이드에서는 Chrome 탭과 설치한 앱이 같은 저장소를 쓴다. 옛 기록을 든 쪽이 답해도 새 기록을 덮으면 안 된다.
+    const { page: a, another } = await open();
+    await a.goto(url);
+    const b = await another();
+    // b는 다른 화면의 저장 알림을 받지 못한다(잠든 탭처럼). 다시 보일 때(visibilitychange) 맞춰야 한다.
+    await b.addInitScript(() => window.addEventListener("storage", (e) => e.stopImmediatePropagation()));
+    await b.goto(url);
+    const c = await another();
+    await c.goto(url);
+    const showAgain = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    for (const knew of [true, true, true, false]) await respond(a, knew);
+    await waitText(c, "#round", "이번 바퀴 4 / 104", "열어 둔 다른 화면이 새 기록을 따라오지 않음");
+    await showAgain(b);
+    assert.equal(await text(b, "#round"), "이번 바퀴 4 / 104", "다시 보인 화면이 옛 기록을 보여 줌");
+    await expectFront(b);
+    await respond(b, true);
+    await a.reload();
+    assert.equal(await text(a, "#round"), "이번 바퀴 5 / 104", "다른 화면에서 답한 것이 기록을 덮어씀");
+    assert.equal(await text(a, "#weak-count"), "약한 글자 1");
+    await a.click("#reveal");
+    await showAgain(a);
+    assert.equal(await shown(a, "#back"), true, "바뀐 것이 없는데 다시 보이자 카드가 앞면으로 돌아감");
+    await a.click("#clear-records");
+    await a.click("#clear-confirm");
+    await showAgain(b);
+    await respond(b, true);
+    await a.reload();
+    assert.equal(await text(a, "#round"), "이번 바퀴 1 / 104", "지운 기록이 다른 화면에서 되살아남");
+    assert.equal(await shown(a, "#weak"), false, "지운 약한 글자가 다른 화면에서 되살아남");
+    // 저장이 안 되는 동안 답한 것은 다시 보여도 옛 기록으로 되돌리지 않는다
+    await waitText(c, "#round", "이번 바퀴 1 / 104", "열어 둔 다른 화면이 지운 뒤의 기록을 따라오지 않음");
+    await c.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException("full", "QuotaExceededError");
+      };
+    });
+    await respond(c, true);
+    assert.equal(await text(c, "#warning"), "기록을 저장하지 못했어요.");
+    await showAgain(c);
+    assert.equal(await text(c, "#round"), "이번 바퀴 2 / 104", "저장하지 못한 답이 다시 보이자 사라짐");
   });
 
   // 올려 둔 사본의 sw.js를 바꾸므로 맨 마지막에 둔다

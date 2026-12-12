@@ -1,6 +1,6 @@
 // 카드 화면: 글자 → [정답 보기] → 소리 듣기 → 알았어요/몰랐어요.
 // 저장은 js/storage.js로만 한다(CLAUDE.md 규칙 R3·R4). 나오는 순서는 js/deck.js, 소리는 js/speech.js가 맡는다.
-import { openStorage, loadJson, saveJson, clearMine } from "./storage.js";
+import { openStorage, loadJson, saveJson, clearMine, keyFor } from "./storage.js";
 import { KANA, kanaOf } from "./kana.js";
 import { newState, answer, restoreState, weakChars } from "./deck.js";
 import { createSpeaker } from "./speech.js";
@@ -37,6 +37,8 @@ const { storage, warning: openWarning } = openStorage(window);
 const speaker = createSpeaker(window);
 /** 지금 카드의 정답을 보고 있는지. 저장하지 않으므로 다시 열면 늘 앞면이다 */
 let revealed = false;
+/** 이 화면이 마지막으로 읽거나 저장한 기록(JSON 글). 다른 화면이 기록을 바꿨는지 알아보는 데 쓴다 */
+let lastStored = null;
 let state = load();
 
 /** 저장된 기록을 읽는다. 없으면 새로 시작하고, 깨졌으면 원본을 따로 보관한 뒤 새로 시작한다 */
@@ -51,12 +53,34 @@ function load() {
   if (loaded === null) {
     loaded = newState(Math.random);
     save(loaded);
+  } else {
+    lastStored = JSON.stringify(loaded);
   }
   return loaded;
 }
 
 function save(s) {
-  if (!saveJson(storage, "v1", s)) setWarning(SAVE_FAILED);
+  if (saveJson(storage, "v1", s)) lastStored = JSON.stringify(s);
+  else setWarning(SAVE_FAILED);
+}
+
+/**
+ * 같은 폰에서 이 앱을 두 군데 열어 두었을 때(안드로이드의 Chrome 탭과 설치한 앱 등) 다른 쪽이 저장한 기록으로 맞춘다.
+ * 맞추지 않으면 옛 기록을 든 쪽이 답할 때 새 기록(기록 지우기 포함)을 덮어쓴다.
+ * 이 화면이 마지막으로 읽거나 저장한 것과 같으면 그대로 둔다(저장에 실패한 동안의 답도 지키려고).
+ */
+function syncFromStorage() {
+  const { value } = loadJson(storage, "v1", null);
+  if (value === null) return;
+  const text = JSON.stringify(value);
+  if (text === lastStored) return;
+  const saved = restoreState(value);
+  if (saved === null) return;
+  state = saved;
+  lastStored = text;
+  revealed = false;
+  setNote("");
+  render();
 }
 
 function setWarning(text) {
@@ -171,6 +195,14 @@ $("clear-confirm").addEventListener("click", () => {
 
 // 화면 폭이 바뀌면(폰을 돌리면) 약한 글자 칩이 두 줄에 맞게 다시 그린다
 window.addEventListener("resize", renderWeak);
+
+// 다른 화면이 기록을 저장하면 바로, 잠들어 있던 화면이면 다시 보일 때 맞춘다
+window.addEventListener("storage", (e) => {
+  if (e.key === null || e.key === keyFor("v1")) syncFromStorage();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") syncFromStorage();
+});
 
 render();
 
